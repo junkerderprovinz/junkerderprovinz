@@ -1,8 +1,9 @@
 name: GlimStone current
 
-# Called by the release workflow of every app built on GlimStone, so a release
-# always ships the newest GlimStone. The app's glimstone.json says which parts
-# follow it, and scripts/glimstone/glimstone.mjs does the checking.
+# Called by the release workflow of every app built on GlimStone. It fails
+# when the app's files disagree with its glimstone.json, and only notes a part
+# behind the newest GlimStone, so a GlimStone release never holds a tag back.
+# scripts/glimstone/glimstone.mjs does the checking.
 
 on:
   workflow_call:
@@ -29,7 +30,7 @@ jobs:
           sparse-checkout: scripts/glimstone
           persist-credentials: false
 
-      - name: Every part follows the newest GlimStone
+      - name: The parts agree with glimstone.json
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .glimstone-tooling/scripts/glimstone/glimstone.mjs check

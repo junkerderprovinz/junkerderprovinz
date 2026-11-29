@@ -97,35 +97,38 @@ test('a version that is not x.y.z is refused', async () => {
   assert.match(problems[0].message, /phone.*version/)
 })
 
-test('a stale npm target points to the branch the update keeps ready', async () => {
+test('a stale npm target passes and points to the branch the update keeps ready', async () => {
   const root = repo({
     'glimstone.json': { targets: [{ name: 'web', mode: 'npm', version: '4.3.4', package: 'package.json' }] },
     'package.json': pkg({ '@glimstone/core': '4.3.4' }),
   })
-  const { problems } = await check(root, fakeSource(['4.3.7', '4.3.4']))
-  assert.equal(problems.length, 1)
-  assert.equal(problems[0].file, 'glimstone.json')
-  assert.match(problems[0].message, /web.*4\.3\.4.*4\.3\.7/)
-  assert.match(problems[0].message, /chore\/glimstone-4\.3\.7/)
+  const { problems, notes } = await check(root, fakeSource(['4.3.7', '4.3.4']))
+  assert.deepEqual(problems, [])
+  assert.equal(notes.length, 1)
+  assert.equal(notes[0].file, 'glimstone.json')
+  assert.match(notes[0].message, /web.*4\.3\.4.*4\.3\.7/)
+  assert.match(notes[0].message, /chore\/glimstone-4\.3\.7/)
 })
 
-test('a stale port target asks for the port and the bump', async () => {
+test('a stale port target passes and asks for the port and the bump', async () => {
   const root = repo({
     'glimstone.json': { targets: [{ name: 'phone', mode: 'port', version: '4.2.0', versionFile: 'mobile/version.ts' }] },
     'mobile/version.ts': "export const version = '4.2.0'\n",
   })
-  const { problems } = await check(root, fakeSource(['4.3.7', '4.2.0']))
-  assert.equal(problems.length, 1)
-  assert.match(problems[0].message, /phone.*4\.2\.0.*4\.3\.7/)
-  assert.match(problems[0].message, /port/i)
-  assert.match(problems[0].message, /mobile\/version\.ts/)
-  assert.ok(problems[0].message.includes(issueTitle('4.3.7')))
+  const { problems, notes } = await check(root, fakeSource(['4.3.7', '4.2.0']))
+  assert.deepEqual(problems, [])
+  assert.equal(notes.length, 1)
+  assert.match(notes[0].message, /phone.*4\.2\.0.*4\.3\.7/)
+  assert.match(notes[0].message, /port/i)
+  assert.match(notes[0].message, /mobile\/version\.ts/)
+  assert.ok(notes[0].message.includes(issueTitle('4.3.7')))
 })
 
-test('a version ahead of the newest release is refused', async () => {
+test('a version ahead of the newest release passes with a note', async () => {
   const root = repo({ 'glimstone.json': { targets: [{ name: 'phone', mode: 'port', version: '4.4.0' }] } })
-  const { problems } = await check(root, fakeSource(['4.3.7']))
-  assert.match(problems[0].message, /4\.4\.0.*4\.3\.7/)
+  const { problems, notes } = await check(root, fakeSource(['4.3.7']))
+  assert.deepEqual(problems, [])
+  assert.match(notes[0].message, /4\.4\.0.*4\.3\.7/)
 })
 
 test('an npm dependency on another version fails the check', async () => {
@@ -329,9 +332,11 @@ test('after an update the npm and copy targets pass the check', async () => {
     'plugin/tokens.css': '/* GlimStone 4.3.4 */\n',
   })
   const source = fakeSource(['4.3.7'], { 'v4.3.7': { 'tokens.css': ':root {}\n' } })
-  assert.notDeepEqual((await check(root, source)).problems, [])
+  assert.notDeepEqual((await check(root, source)).notes, [])
   await update(root, source)
-  assert.deepEqual((await check(root, source)).problems, [])
+  const after = await check(root, source)
+  assert.deepEqual(after.problems, [])
+  assert.deepEqual(after.notes, [])
 })
 
 function capture() {
@@ -341,22 +346,34 @@ function capture() {
 
 test('check prints each problem as a workflow error and exits non-zero', async () => {
   const root = repo({
-    'glimstone.json': { targets: [{ name: 'web', mode: 'npm', version: '4.3.4', package: 'package.json' }] },
+    'glimstone.json': { targets: [{ name: 'web', mode: 'npm', version: '4.3.7', package: 'package.json' }] },
     'package.json': pkg({ '@glimstone/core': '4.3.4' }),
   })
   const out = capture()
   const code = await run(['check', '--repo', root], { source: fakeSource(['4.3.7']), stdout: out, env: {} })
   assert.equal(code, 1)
-  assert.ok(out.lines.some((l) => l.startsWith('::error file=glimstone.json::') && l.includes('web')), out.lines.join('\n'))
+  assert.ok(out.lines.some((l) => l.startsWith('::error file=package.json::') && l.includes('web')), out.lines.join('\n'))
 })
 
-test('a failed release lookup fails the check with a clear error', async () => {
+test('a newer GlimStone release never holds a tag back: check passes with a notice', async () => {
+  const root = repo({
+    'glimstone.json': { targets: [{ name: 'web', mode: 'npm', version: '4.3.4', package: 'package.json' }] },
+    'package.json': pkg({ '@glimstone/core': '4.3.4' }),
+  })
+  const out = capture()
+  const code = await run(['check', '--repo', root], { source: fakeSource(['4.3.7']), stdout: out, env: {} })
+  assert.equal(code, 0)
+  assert.ok(out.lines.some((l) => l.startsWith('::notice file=glimstone.json::') && l.includes('4.3.7')), out.lines.join('\n'))
+  assert.ok(!out.lines.some((l) => l.startsWith('::error')), out.lines.join('\n'))
+})
+
+test('a failed release lookup leaves the check to the files and says so', async () => {
   const root = repo({ 'glimstone.json': { targets: [{ name: 'phone', mode: 'port', version: '4.3.7' }] } })
   const source = { latest: async () => { throw new Error('api.github.com answered 503') } }
   const out = capture()
   const code = await run(['check', '--repo', root], { source, stdout: out, env: {} })
-  assert.equal(code, 1)
-  assert.ok(out.lines.some((l) => l.startsWith('::error::') && l.includes('503')), out.lines.join('\n'))
+  assert.equal(code, 0)
+  assert.ok(out.lines.some((l) => l.startsWith('::notice::') && l.includes('503')), out.lines.join('\n'))
 })
 
 test('update hands its results to the workflow', async () => {

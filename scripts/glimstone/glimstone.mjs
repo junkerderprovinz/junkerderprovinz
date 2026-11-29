@@ -1,13 +1,14 @@
-// Keeps an app on the newest GlimStone release. glimstone.json at the app's
-// root lists the parts that follow GlimStone and how each one takes a release;
+// Helps an app follow GlimStone. glimstone.json at the app's root lists the
+// parts that follow GlimStone and how each one takes a release;
 // glimstone.schema.json beside this file describes it.
 //
 //     node glimstone.mjs check [--repo DIR]
 //     node glimstone.mjs update [--repo DIR] [--out DIR]
 //     node glimstone.mjs issue [--out DIR]
 //
-// check fails while a part is behind the newest release or a file disagrees
-// with glimstone.json. update moves the npm and copy parts in the working tree
+// check fails while a file disagrees with glimstone.json. A part behind the
+// newest release is only noted, so a GlimStone release never holds back an
+// app's own release. update moves the npm and copy parts in the working tree
 // and drafts an issue for the parts ported by hand, and issue files that draft
 // in GITHUB_REPOSITORY. The reusable workflows glimstone-current.yml and
 // glimstone-update.yml run them in CI.
@@ -93,7 +94,7 @@ const quotedVersions = (text) => [...text.matchAll(/(['"`])(\d+\.\d+\.\d+)\1/g)]
 function behind(t, latest) {
   const order = compareVersions(t.version, latest)
   if (order > 0) {
-    return [`${t.name} names GlimStone ${t.version}, but the newest release is ${latest}. Please set it to a published version.`]
+    return [`${t.name} names GlimStone ${t.version}, newer than the newest release, ${latest}.`]
   }
   if (order === 0) return []
   if (t.mode === 'port') {
@@ -158,16 +159,22 @@ export async function check(root, source) {
   try {
     config = readConfig(root)
   } catch (e) {
-    if (e instanceof ConfigError) return { latest: null, problems: [{ file: configFile, message: e.message }] }
+    if (e instanceof ConfigError) return { latest: null, problems: [{ file: configFile, message: e.message }], notes: [] }
     throw e
   }
-  const latest = await source.latest()
   const problems = []
+  const notes = []
+  let latest = null
+  try {
+    latest = await source.latest()
+  } catch (e) {
+    notes.push({ message: `Couldn't look up the newest GlimStone release (${e.message}), so only the files were checked.` })
+  }
   for (const t of config.targets) {
-    problems.push(...behind(t, latest.version).map((message) => ({ file: configFile, message })))
+    if (latest) notes.push(...behind(t, latest.version).map((message) => ({ file: configFile, message })))
     problems.push(...disagreements(root, t))
   }
-  return { latest, problems }
+  return { latest, problems, notes }
 }
 
 function moveDependencies(text, version) {
@@ -414,10 +421,11 @@ export async function run(argv, { source, issues, stdout, env }) {
       return 0
     }
     if (command === 'check') {
-      const { latest, problems } = await check(root, source)
+      const { latest, problems, notes } = await check(root, source)
+      for (const n of notes) say(n.file ? `::notice file=${n.file}::${n.message}` : `::notice::${n.message}`)
       for (const p of problems) say(`::error file=${p.file}::${p.message}`)
       if (problems.length) return 1
-      say(`Every part follows GlimStone ${latest.version}, the newest release.`)
+      say(notes.length ? 'The files agree with glimstone.json.' : `Every part follows GlimStone ${latest.version}, the newest release.`)
       return 0
     }
     const result = await update(root, source)
@@ -445,7 +453,6 @@ export async function run(argv, { source, issues, stdout, env }) {
     return 0
   } catch (e) {
     if (e instanceof ConfigError) say(`::error file=${configFile}::${e.message}`)
-    else if (command === 'check') say(`::error::Couldn't look up the newest GlimStone release (${e.message}). The check stays red until it gets an answer, so please try again in a moment.`)
     else say(`::error::${e.message}`)
     return 1
   }
