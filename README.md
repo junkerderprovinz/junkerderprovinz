@@ -54,7 +54,7 @@ I got tired of waiting for someone else to build the tools I wanted, so I fired 
 - **[securo](https://github.com/junkerderprovinz/securo)** - self-hosted finance manager with budgets and bank sync in one container, your own PostgreSQL and Redis or built-in.
 - **[stellarium](https://github.com/junkerderprovinz/stellarium)** - Stellarium planetarium in your browser via Selkies: pan, zoom and time-scrub the sky, no VNC client, amd64/arm64.
 - **[strawdroid](https://github.com/junkerderprovinz/strawdroid)** - a real Android emulator on a Selkies desktop, driven over adb, so an app gets installed and broken without a phone.
-- **[trialyard](https://github.com/junkerderprovinz/trialyard)** - a GPU-accelerated Selkies desktop with real browsers, the standing sandbox every test runs in, away from the host.
+- **[trialyard](https://github.com/junkerderprovinz/trialyard)** - a web desktop with Firefox, Chrome and a GPU to test in, and a test bank that runs previews and clears them after 48h.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/junkerderprovinz/main/.github/assets/section-wrappers-dark.png">
