@@ -61,16 +61,23 @@ I got tired of waiting for someone else to build the tools I wanted, so I fired 
   <img src="https://raw.githubusercontent.com/junkerderprovinz/junkerderprovinz/main/.github/assets/section-wrappers.png" alt="Wrappers" width="480">
 </picture>
 
+- **[chroma](https://github.com/junkerderprovinz/unraid-apps/tree/main/chroma)** - the embedding database many RAG tutorials start with, its collections in appdata where the current server writes them.
 - **[claper](https://github.com/junkerderprovinz/unraid-apps/tree/main/claper)** - open-source, self-hosted Mentimeter/Slido alternative: live polls, Q&A and quizzes alongside your slides, on your server.
 - **[couchdb](https://github.com/junkerderprovinz/unraid-apps/tree/main/couchdb)** - the HTTP/JSON database behind Obsidian LiveSync, 3.x with persistent data, config and CORS set up for the plugin.
+- **[mariadb](https://github.com/junkerderprovinz/unraid-apps/tree/main/mariadb)** - the MySQL-compatible database on the LTS line, which upgrades its own system tables when a new release lands.
+- **[milvus](https://github.com/junkerderprovinz/unraid-apps/tree/main/milvus)** - a vector database for huge collections, run as one container with etcd built in, sign-in on and everything in appdata.
 - **[n8n](https://github.com/junkerderprovinz/unraid-apps/tree/main/n8n)** - workflow automation with every option exposed in the Unraid template form, no compose editing, no hunting for variables.
 - **[openhands](https://github.com/junkerderprovinz/unraid-apps/tree/main/openhands)** - open-source AI software-development agent that writes and tests code, pre-wired for your local Ollama, no cloud.
 - **[pocket-id](https://github.com/junkerderprovinz/unraid-apps/tree/main/pocket-id)** - a small OpenID Connect provider: every app on your server shares one login, and you sign in with a passkey.
+- **[postgresql](https://github.com/junkerderprovinz/unraid-apps/tree/main/postgresql)** - PostgreSQL 19 with pgvector built in, its data folder mapped the way 18 and later need it, so the container starts.
+- **[qdrant](https://github.com/junkerderprovinz/unraid-apps/tree/main/qdrant)** - the vector database behind RAG and agent memory, with API keys, snapshots in appdata and the dashboard linked.
+- **[redis](https://github.com/junkerderprovinz/unraid-apps/tree/main/redis)** - Redis 8 with append-only persistence turned on, so a restart or update no longer wipes your cache, queues and sessions.
 - **[rustfs](https://github.com/junkerderprovinz/unraid-apps/tree/main/rustfs)** - an S3 object store written in Rust, which without this template's fixes does not start on Unraid at all. *Still a pre-release.*
 - **[seaweedfs](https://github.com/junkerderprovinz/unraid-apps/tree/main/seaweedfs)** - S3-compatible object storage, the maintained alternative now that MinIO's open edition is done, ready for Unraid.
 - **[silo](https://github.com/junkerderprovinz/unraid-apps/tree/main/silo)** - MinIO, still maintained: the open-source fork with the full web console, which reads your existing MinIO data folder as it is.
 - **[standardnotes server](https://github.com/junkerderprovinz/unraid-apps/tree/main/standardnotes-server) & [web](https://github.com/junkerderprovinz/unraid-apps/tree/main/standardnotes-webui)** - self-hosted Standard Notes sync server plus the encrypted web client, your notes on your server.
 - **[versitygw](https://github.com/junkerderprovinz/unraid-apps/tree/main/versitygw)** - an S3 API in front of a share you already have, every file still readable over SMB and NFS, no import, no second copy.
+- **[weaviate](https://github.com/junkerderprovinz/unraid-apps/tree/main/weaviate)** - vector search by meaning and keyword at once, with a required API key and ready to take embeddings from Ollama.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/junkerderprovinz/main/.github/assets/section-plugins-dark.png">
