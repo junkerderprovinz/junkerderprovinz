@@ -10,6 +10,10 @@ on:
         description: Runner label, for a repository that runs its jobs on its own runner.
         type: string
         default: ubuntu-latest
+      exclude:
+        description: Paths left out, as shell patterns separated by spaces, such as code pinned from another project.
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -28,6 +32,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          EXCLUDE: ${{ inputs.exclude }}
         run: |
           set -uo pipefail
 
@@ -41,8 +46,14 @@ jobs:
             exit 0
           fi
 
+          # read keeps the patterns as written, where a bare $EXCLUDE would glob them.
+          read -ra excluded <<< "$EXCLUDE"
+
           code_file() {
-            local p="/$1"
+            local p="/$1" pattern
+            for pattern in "${excluded[@]}"; do
+              case "$1" in $pattern) return 1 ;; esac
+            done
             case "$p" in
               */testdata/*|*/fixtures/*|*/vendor/*|*/node_modules/*|*/dist/*|*.min.js|*.min.css) return 1 ;;
               # Gradle writes the wrapper scripts and rewrites them on every upgrade.
