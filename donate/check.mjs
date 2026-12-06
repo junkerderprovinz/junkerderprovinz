@@ -69,6 +69,15 @@ for (const [, address, chain] of chips) {
   }
 }
 
+// Lightning takes a name@domain address that the donor's wallet resolves itself.
+// Its QR code holds the bare address, as in the app, so check 2 covers it.
+const LIGHTNING_ADDRESS = /^[a-z0-9._-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+for (const [, address, chain] of chips) {
+  if (chain === "lightning" && !LIGHTNING_ADDRESS.test(address)) {
+    fail(`chain "lightning" points at ${address}, which is not a name@domain Lightning address`);
+  }
+}
+
 // Every declared chain has to reach the page, or one was silently dropped.
 const onPage = new Set(chips.map(([, , chain]) => chain));
 for (const chain of Object.keys(ADDRESS_BY_CHAIN)) {

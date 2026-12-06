@@ -1,7 +1,7 @@
 /**
  * Holds this page's wallets to the ones BombVault's donation window shows.
  *
- * The five addresses exist twice: in coins.mjs here and in web/src/lib/donate.ts in
+ * The addresses exist twice: in coins.mjs here and in web/src/lib/donate.ts in
  * the bombvault repository. Neither repository's tests can see the other's files,
  * so this fetches the other copy and compares. It is the only check that needs the
  * network, so it lives apart from check.mjs.
@@ -20,9 +20,9 @@ const SOURCE =
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 
-/** Anything shaped like one of the five chains' addresses, from any text. */
+/** Anything shaped like one of the wallets' addresses, from any text. */
 const SHAPES =
-  /\b(?:bc1[a-z0-9]{20,}|0x[a-fA-F0-9]{40}|0x[a-fA-F0-9]{64}|r[1-9A-HJ-NP-Za-km-z]{24,34}|[1-9A-HJ-NP-Za-km-z]{43,44})\b/g;
+  /\b(?:bc1[a-z0-9]{20,}|0x[a-fA-F0-9]{40}|0x[a-fA-F0-9]{64}|r[1-9A-HJ-NP-Za-km-z]{24,34}|[1-9A-HJ-NP-Za-km-z]{43,44}|[a-z0-9._-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/g;
 
 const here = new Set(
   [...readFileSync(join(__dir, "coins.mjs"), "utf8").matchAll(SHAPES)].map((m) => m[0])
