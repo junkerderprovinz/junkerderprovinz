@@ -1,0 +1,58 @@
+name: Release state
+
+# Called by the build workflow of every repo that publishes its own image. It
+# finds the newest release and whether the branch differs from it only by
+# merged Renovate pull requests. Such a branch moves latest without a release,
+# so new upstream versions reach people without a release for each of them;
+# a change of our own still waits for one. scripts/release-state does the work.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Branch to compare with the newest release.
+        type: string
+        default: main
+    outputs:
+      tag:
+        description: The newest release tag, empty when there is none.
+        value: ${{ jobs.state.outputs.tag }}
+      sha:
+        description: The commit of that tag.
+        value: ${{ jobs.state.outputs.sha }}
+      ahead:
+        description: Commits on the branch since that tag.
+        value: ${{ jobs.state.outputs.ahead }}
+      components-only:
+        description: true when the branch is ahead and every one of those commits came from a merged Renovate pull request.
+        value: ${{ jobs.state.outputs.components_only }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  state:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.state.outputs.tag }}
+      sha: ${{ steps.state.outputs.sha }}
+      ahead: ${{ steps.state.outputs.ahead }}
+      components_only: ${{ steps.state.outputs.components_only }}
+    steps:
+      # The script comes from the commit this workflow runs from, so a caller
+      # pinned to a SHA gets the logic that belongs to it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .release-state-tooling
+          sparse-checkout: scripts/release-state
+          persist-credentials: false
+
+      - id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+        run: node .release-state-tooling/scripts/release-state/release-state.mjs "$REF"
