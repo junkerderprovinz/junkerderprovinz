@@ -62,6 +62,7 @@ const tiles = COINS.map((c, i) => {
   if (!m) throw new Error(`no mark for coin "${c.id}"`);
   return `        <button type="button" role="option" class="coin${i === 0 ? " is-on" : ""}"` +
     ` data-coin="${esc(c.id)}" aria-selected="${i === 0 ? "true" : "false"}"` +
+    ` style="--tile:${m.tile};--tile-ink:${m.ink}"` +
     ` title="${esc(c.name)}" aria-label="${esc(c.name)} (${esc(c.symbol)})">
           <svg viewBox="${m.box}" aria-hidden="true" style="fill:${m.color}"><path d="${m.d}"/></svg>
           <span>${esc(c.symbol)}</span>

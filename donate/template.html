@@ -259,15 +259,12 @@ p { margin: 0 0 1rem; color: var(--text-sub); }
 }
 .coin svg { width: 44px; height: 44px; flex: none; }
 .coin span { font-size: .72rem; font-weight: 500; }
-.coin:hover { background: var(--surface3); color: var(--text); }
+/* Under the pointer a tile fills with its coin's colour and the mark and ticker
+   take the ink that holds on it, the same in both themes and without a fade:
+   GlimStone's "Brand tiles", as the apps' own crypto window does it. */
+.coin:not(.is-on):hover { background: var(--tile); color: var(--tile-ink); transition: none; }
+.coin:not(.is-on):hover svg { fill: var(--tile-ink) !important; }
 .coin:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* On the dark theme a hovered tile turns white, KnightLoader's tile hover as the
-   app adopted it, because a surface one step lighter is not a hover anybody
-   notices on a dark ground. The marks keep their colours, except XRP, whose token
-   returns to its dark value because a white mark cannot sit on white. */
-@media (prefers-color-scheme: dark) {
-  .coin:not(.is-on):hover { background: #ffffff; color: #161616; --coin-xrp: #23292f; }
-}
 /* The selected tile is filled with the accent, so every mark drops its brand
    colour for the accent's ink: Bitcoin's #F7931A on #FCC419 is 1.45:1, against
    the 3:1 a graphic needs. A brand colour helps while somebody scans for their
