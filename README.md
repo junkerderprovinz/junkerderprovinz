@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/junkerderprovinz/main/.github/assets/profile-banner-dark.svg">
-    <img src="https://raw.githubusercontent.com/junkerderprovinz/junkerderprovinz/main/.github/assets/profile-banner.svg" alt="All knight long: a knight in armour working on a laptop, lit by its screen" width="100%">
+    <img src="https://raw.githubusercontent.com/junkerderprovinz/junkerderprovinz/main/.github/assets/profile-banner.svg" alt="All knight long" width="100%">
   </picture>
 </p>
 
@@ -124,7 +124,12 @@ If one of these has earned a place on your server or computer, toss a coin to yo
 
 Problems, wishes or suggestions? Don't hesitate to open an issue.
 
-<p align="center">
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/junkerderprovinz/main/.github/assets/footer-knight-dark.svg">
+    <img src="https://raw.githubusercontent.com/junkerderprovinz/junkerderprovinz/main/.github/assets/footer-knight.svg" alt="A knight in armour working on a laptop, lit by its screen" width="260" align="right">
+  </picture>
+  <br><br><br>
   <a href="https://buymeacoffee.com/junkerderprovinz"><img src="https://raw.githubusercontent.com/junkerderprovinz/junkerderprovinz/main/donate/buttons/give.svg#svgView(viewBox(-23.082,-20.153,888.064,285.606))" alt="Buy me a coffee" width="168.773" height="54.278"></a>
   <a href="https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS"><img src="https://raw.githubusercontent.com/junkerderprovinz/junkerderprovinz/main/donate/buttons/give.svg#svgView(viewBox(890.818,-20.153,888.064,285.606))" alt="PayPal" width="168.773" height="54.278"></a>
   <a href="https://junkerderprovinz.github.io/junkerderprovinz/"><img src="https://raw.githubusercontent.com/junkerderprovinz/junkerderprovinz/main/donate/buttons/give.svg#svgView(viewBox(1804.718,-20.153,888.064,285.606))" alt="Donate with crypto" width="168.773" height="54.278"></a>

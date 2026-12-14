@@ -2,15 +2,16 @@
  * Generates the GitHub profile banners as light and dark pairs whose background
  * matches GitHub's canvas (#ffffff, #0d1117), so they show no edge:
  *
- *   profile-banner.{svg,png} / profile-banner-dark.{svg,png}   hero: knight, lettering and claim
+ *   profile-banner.{svg,png} / profile-banner-dark.{svg,png}   hero: lettering and claim
  *   section-<slug>.{svg,png} / section-<slug>-dark.{svg,png}    slim section headers
+ *   footer-knight.{svg,png} / footer-knight-dark.{svg,png}      the knight above the donation buttons
  *
- * The README's <picture> elements point at the SVGs, because the hero is animated;
+ * The README's <picture> elements point at the SVGs, because hero and knight are animated;
  * the PNGs are a still fallback. Text is converted to paths with opentype.js, so the
  * SVGs need no font. Deps (global): opentype.js, @resvg/resvg-js.
  * The lettering and the section titles are set in Bree Serif Regular and every other
  * hero line in Bree Light, read as TTF from HOUSE_FONTS (default
- * %LOCALAPPDATA%\halleluja-fonts). The knight is hero-knight.png, a 540x400 cut of the
+ * %LOCALAPPDATA%\halleluja-fonts). The knight is knight-cutout.png, a 540x400 cut of the
  * wallpaper artwork, linked through xlink:href because Illustrator reads no plain href.
  * Run: node .github/assets/gen-profile-banner.mjs
  */
@@ -53,8 +54,8 @@ const SECTIONS = [
 // carry little contrast against white.
 const SHEEN = "#ffe600";
 const THEMES = [
-  { suffix: "", bg: "#ffffff", fg: "#1f2328", sub: "#59636e", rule: "#d0d7de", accent: "#8b949e", sheen: SHEEN },
-  { suffix: "-dark", bg: "#0d1117", fg: "#f0f6fc", sub: "#9198a1", rule: "#30363d", accent: "#6e7681", sheen: SHEEN },
+  { suffix: "", bg: "#ffffff", fg: "#1f2328", sub: "#59636e", rule: "#d0d7de", accent: "#8b949e", sheen: SHEEN, mote: "#e0a020" },
+  { suffix: "-dark", bg: "#0d1117", fg: "#f0f6fc", sub: "#9198a1", rule: "#30363d", accent: "#6e7681", sheen: SHEEN, mote: "#ffd980" },
 ];
 
 // The house typeface is licensed, so it is read from a local folder and never committed.
@@ -88,31 +89,17 @@ function emit(name, svg, bg, still = svg) {
 }
 
 const HW = 1600;
-// The knight sits on the right, facing into the banner, and the text is centred in the
-// rest. His light is drawn in the wallpaper's own coordinates, where the artwork spans
-// 1100x619, so knight and light are placed by one transform; KNIGHT_CROP is the part of
-// that space hero-knight.png was cut from.
-const KNIGHT_CROP = { x: 250, y: 30, w: 770, h: 570 };
-const knightH = 280;
-const ks = knightH / KNIGHT_CROP.h;
-const knightX = HW - 40 - KNIGHT_CROP.w * ks;
-const textLeft = 60, textRight = knightX - 40;
-const textC = (textLeft + textRight) / 2;
-// The lettering is what the banner exists to say, so it gets the width of the text
-// column and clearly more weight than the claim underneath.
-const nameSize = fitSize(bree, NAME, textRight - textLeft, 176, NAME_OPTS);
-// The longest idle scene is typed after the claim, so the claim leaves room for it
-// before the right edge.
-let tagSize = 46;
-while (claimFont.getAdvanceWidth(TAG, tagSize) / 2 + claimFont.getAdvanceWidth(SC_FORGING, tagSize) > knightX - 16 - textC) tagSize--;
-tagSize = fitSize(claimFont, TAG, textRight - textLeft, tagSize);
+// The lettering is what the banner exists to say, so it gets most of the width and
+// clearly more weight than the claim underneath.
+const nameSize = fitSize(bree, NAME, 1280, 176, NAME_OPTS);
+const tagSize = fitSize(claimFont, TAG, 1000, 46);
 // The ornament under the name, embedded as drawn and recoloured per theme.
 const ornRaw = readFileSync(join(__dir, "hero-rule-ornament.svg"), "utf8");
 const ornM = ornRaw.match(/viewBox="[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)"/);
 const ornVW = parseFloat(ornM[1]), ornVH = parseFloat(ornM[2]);
 const ornGeom = [...ornRaw.matchAll(/<(?:path|polygon)\b[^>]*\/>/g)].map((m) => m[0].replace(/\s*class="[^"]*"/, "")).join("");
 const ornWidth = 520, ornScale = ornWidth / ornVW, ornHeight = ornVH * ornScale;
-const ornX = textC - ornWidth / 2;
+const ornX = (HW - ornWidth) / 2;
 const gapNameRule = 30, gapRuleTag = 30;
 const nameAsc = bree.ascender * sc(bree, nameSize);
 const nameCap = bree.tables.os2.sCapHeight * sc(bree, nameSize);
@@ -126,16 +113,14 @@ const heroBlockH = nameCap + gapNameRule + ornHeight + gapRuleTag + tagAsc + tag
 const capTop = 106;
 // The height follows the text block, with a little more room below than above, so
 // the banner stays balanced when the claim changes length.
-const HH = Math.max(Math.round(capTop + heroBlockH + 52), knightH + 40);
+const HH = Math.round(capTop + heroBlockH + 52);
 const nameBaseline = Math.round(capTop + nameCap);
 const ornY = Math.round(nameBaseline + gapNameRule);
 const tagBaseline = Math.round(ornY + ornHeight + gapRuleTag + tagAsc);
-const nameX = textC - bree.getAdvanceWidth(NAME, nameSize, NAME_OPTS) / 2;
-const tagX = textC - claimFont.getAdvanceWidth(TAG, tagSize) / 2;
+const nameX = (HW - bree.getAdvanceWidth(NAME, nameSize, NAME_OPTS)) / 2;
+const tagX = (HW - claimFont.getAdvanceWidth(TAG, tagSize)) / 2;
 const namePath = bree.getPath(NAME, nameX, nameBaseline, nameSize, NAME_OPTS).toPathData(2);
 const tagPath = claimFont.getPath(TAG, tagX, tagBaseline, tagSize).toPathData(2);
-const knightY = (HH - knightH) / 2;
-const knightPng = readFileSync(join(__dir, "hero-knight.png")).toString("base64");
 
 // The claim types itself out, gets the last word wrong and fixes it. The typo is a
 // transposition ("softwrae"), so both endings are the same four glyphs, both
@@ -313,7 +298,7 @@ const cycleS = (cycleMs / 1000).toFixed(2);
 const heroStyle = `
     .jdp-up{opacity:0;transform:translateY(16px);animation:jdp-up .8s cubic-bezier(.2,.7,.3,1) forwards}
     .jdp-name{animation-delay:.15s}
-    .jdp-rule{transform:scaleX(0);transform-box:view-box;transform-origin:${textC}px ${ornY}px;animation:jdp-rule .9s cubic-bezier(.2,.7,.3,1) .65s forwards}
+    .jdp-rule{transform:scaleX(0);transform-box:view-box;transform-origin:${HW / 2}px ${ornY}px;animation:jdp-rule .9s cubic-bezier(.2,.7,.3,1) .65s forwards}
     .jdp-wipe{animation:jdp-caret ${typeDurS}s steps(1,end) ${TYPE_AT}s both}
     .jdp-wipe-x{animation:jdp-wipescene ${cycleS}s steps(1,end) ${typeEndS.toFixed(2)}s infinite}
     .jdp-caret{animation:jdp-caret ${typeDurS}s steps(1,end) ${TYPE_AT}s both}
@@ -340,70 +325,13 @@ const heroStyle = `
     @keyframes jdp-vis-bang{${visKeys("bang")}}
     @keyframes jdp-vis-dotcover{${visKeys("dotcover")}}
     @keyframes jdp-sheen{0%{transform:translateX(${sheenFrom}px)}34%,100%{transform:translateX(${HW + skewPad}px)}}
-    .kn-cone{animation:kn-cone 4.6s linear infinite}
-    .kn-core{animation:kn-core 3.2s linear infinite}
-    .kn-sway{animation:kn-sway 9s linear infinite}
-    .kn-ray1{animation:kn-ray1 5s linear infinite}
-    .kn-ray2{animation:kn-ray2 6s linear infinite}
-    .kn-face{animation:kn-face 4.6s linear infinite}
-    .kn-chest{animation:kn-chest 4.6s linear .6s infinite}
-    .kn-edge{animation:kn-cone 3.6s linear infinite}
-    @keyframes kn-cone{50%{opacity:.6}}
-    @keyframes kn-core{50%{opacity:.35}}
-    @keyframes kn-sway{50%{transform:rotate(1.2deg)}}
-    @keyframes kn-ray1{50%{opacity:.7}}
-    @keyframes kn-ray2{50%{opacity:.15}}
-    @keyframes kn-face{50%{opacity:.65}}
-    @keyframes kn-chest{50%{opacity:.7}}
     @media (prefers-reduced-motion:reduce){
-      .kn-cone,.kn-core,.kn-sway,.kn-ray1,.kn-ray2,.kn-face,.kn-chest,.kn-edge{animation:none}
       .jdp-up{opacity:1;transform:none;animation:none}
       .jdp-rule{transform:none;animation:none}
       .jdp-sheen{display:none}
       .jdp-wipe,.jdp-caret,.jdp-typo,.jdp-sc{display:none}
       .jdp-real{opacity:1;animation:none}
     }`;
-
-const knightDefs = `
-    <linearGradient id="kn-conegrad" gradientUnits="userSpaceOnUse" x1="340" y1="370" x2="590" y2="190">
-      <stop offset="0" stop-color="#ffe2a0" stop-opacity=".42"/><stop offset=".5" stop-color="#e8a820" stop-opacity=".12"/><stop offset="1" stop-color="#e8a820" stop-opacity=".04"/>
-    </linearGradient>
-    <linearGradient id="kn-coregrad" gradientUnits="userSpaceOnUse" x1="340" y1="370" x2="570" y2="210">
-      <stop offset="0" stop-color="#ffeab8" stop-opacity=".38"/><stop offset=".7" stop-color="#ffd980" stop-opacity=".12"/><stop offset="1" stop-color="#ffd980" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="kn-facegrad" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd980" stop-opacity=".24"/><stop offset="1" stop-color="#e8a820" stop-opacity="0"/></radialGradient>
-    <filter id="kn-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
-    <filter id="kn-soft2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
-    <mask id="kn-behind" maskUnits="userSpaceOnUse" x="${KNIGHT_CROP.x}" y="${KNIGHT_CROP.y}" width="${KNIGHT_CROP.w}" height="${KNIGHT_CROP.h}"><rect x="${KNIGHT_CROP.x}" y="${KNIGHT_CROP.y}" width="${KNIGHT_CROP.w}" height="${KNIGHT_CROP.h}" fill="#fff"/><polygon points="271,296 388,322 440,445 325,425" fill="#000"/></mask>`;
-
-// The knight and his screen's light, drawn last because the claim's typing cover spans
-// the whole width. The light rests in its attributes, which is what the PNG and reduced
-// motion show, and the CSS animates over them. The mask cuts the screen, which stands in
-// front of the light, out of the cone. The sway turns about the screen's corner, moved
-// to the origin first because a CSS rotation turns about the origin.
-function knightSvg(cls) {
-  return `
-  <g transform="translate(${knightX} ${knightY}) scale(${ks.toFixed(5)}) translate(${-KNIGHT_CROP.x} ${-KNIGHT_CROP.y})">
-    <image xlink:href="data:image/png;base64,${knightPng}" x="${KNIGHT_CROP.x}" y="${KNIGHT_CROP.y}" width="${KNIGHT_CROP.w}" height="${KNIGHT_CROP.h}"/>
-    <g mask="url(#kn-behind)">
-      <g filter="url(#kn-soft)">
-        <g transform="translate(360 380)"><g${cls("kn-sway")} transform="rotate(-1.2)"><g transform="translate(-360 -380)">
-          <polygon${cls("kn-cone")} opacity=".35" points="271,296 388,322 440,445 520,470 720,440 705,200 590,70 420,170" fill="url(#kn-conegrad)"/>
-          <polygon${cls("kn-core")} opacity=".7" points="300,305 388,322 430,430 600,400 640,250 560,150" fill="url(#kn-coregrad)"/>
-        </g></g></g>
-      </g>
-      <g filter="url(#kn-soft2)" opacity=".22">
-        <polygon${cls("kn-ray1")} opacity=".2" points="300,305 388,322 640,215 600,150" fill="#ffe2a0"/>
-        <polygon${cls("kn-ray2")} opacity=".6" points="388,322 440,445 690,330 680,270" fill="#ffe2a0"/>
-      </g>
-    </g>
-    <g filter="url(#kn-soft2)" style="mix-blend-mode:screen">
-      <ellipse${cls("kn-face")} opacity=".3" cx="548" cy="225" rx="95" ry="85" fill="url(#kn-facegrad)"/>
-      <ellipse${cls("kn-chest")} opacity=".35" cx="590" cy="350" rx="110" ry="70" fill="url(#kn-facegrad)"/>
-    </g>
-    <polyline${cls("kn-edge")} opacity=".35" points="271,296 388,322 440,445" fill="none" stroke="#ffe2a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#kn-soft2)"/>
-  </g>`;
-}
 
 function heroSvg(t, animated) {
   const cls = (c) => (animated ? ` class="${c}"` : "");
@@ -414,7 +342,7 @@ function heroSvg(t, animated) {
     ? `
   <defs>
     <style>${heroStyle}
-    </style>${knightDefs}
+    </style>
     <clipPath id="jdp-nameclip"><path d="${namePath}"/></clipPath>
     <linearGradient id="jdp-sheengrad" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="${t.sheen}" stop-opacity="0"/>
@@ -423,9 +351,7 @@ function heroSvg(t, animated) {
       <stop offset="1" stop-color="${t.sheen}" stop-opacity="0"/>
     </linearGradient>
   </defs>`
-    : `
-  <defs>${knightDefs}
-  </defs>`;
+    : "";
   const sheen = animated
     ? `
   <g clip-path="url(#jdp-nameclip)">
@@ -452,10 +378,10 @@ function heroSvg(t, animated) {
     : `
   <path d="${tagPath}" fill="${t.sub}"/>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${HW} ${HH}" width="${HW}" height="${HH}" role="img" aria-label="All knight long">${defs}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HW} ${HH}" width="${HW}" height="${HH}" role="img" aria-label="All knight long">${defs}
   <rect width="${HW}" height="${HH}" fill="${t.bg}"/>
   <path${cls("jdp-up jdp-name")} d="${namePath}" fill="${t.fg}"/>
-  <g${cls("jdp-rule")}><g transform="translate(${ornX},${ornY}) scale(${ornScale.toFixed(4)})" fill="${t.fg}">${ornGeom}</g></g>${claim}${sheen}${knightSvg(cls)}
+  <g${cls("jdp-rule")}><g transform="translate(${ornX},${ornY}) scale(${ornScale.toFixed(4)})" fill="${t.fg}">${ornGeom}</g></g>${claim}${sheen}
 </svg>
 `;
 }
@@ -506,4 +432,101 @@ for (const s of SECTIONS) {
   }
 }
 
-console.log(`profile banners ok: hero (${HW}x${HH}) + ${SECTIONS.length} sections (${SW}x${SH}), light+dark`);
+// The knight above the donation buttons. His light is drawn in the wallpaper's own
+// coordinates, where the artwork spans 1100x619, and KNIGHT_CROP is the part of that
+// space knight-cutout.png was cut from, so the viewBox is the crop and nothing moves.
+const KNIGHT_CROP = { x: 250, y: 30, w: 770, h: 570 };
+const knightPng = readFileSync(join(__dir, "knight-cutout.png")).toString("base64");
+const knightStyle = `
+    .kn-cone{animation:kn-cone 4.6s linear infinite}
+    .kn-core{animation:kn-core 3.2s linear infinite}
+    .kn-sway{animation:kn-sway 9s linear infinite}
+    .kn-ray1{animation:kn-ray1 5s linear infinite}
+    .kn-ray2{animation:kn-ray2 6s linear infinite}
+    .kn-face{animation:kn-face 4.6s linear infinite}
+    .kn-chest{animation:kn-chest 4.6s linear .6s infinite}
+    .kn-edge{animation:kn-cone 3.6s linear infinite}
+    .kn-mote{animation:kn-mote var(--d) linear var(--t) infinite}
+    @keyframes kn-cone{50%{opacity:1}}
+    @keyframes kn-core{50%{opacity:.3}}
+    @keyframes kn-sway{50%{transform:rotate(1.2deg)}}
+    @keyframes kn-ray1{50%{opacity:.9}}
+    @keyframes kn-ray2{50%{opacity:.1}}
+    @keyframes kn-face{50%{opacity:.9}}
+    @keyframes kn-chest{50%{opacity:.9}}
+    @keyframes kn-mote{0%{opacity:0;transform:none}33%{opacity:.95}67%{opacity:.6}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+    @media (prefers-reduced-motion:reduce){
+      .kn-cone,.kn-core,.kn-sway,.kn-ray1,.kn-ray2,.kn-face,.kn-chest,.kn-edge,.kn-mote{animation:none}
+    }`;
+const knightDefs = `
+    <linearGradient id="kn-conegrad" gradientUnits="userSpaceOnUse" x1="340" y1="370" x2="590" y2="190">
+      <stop offset="0" stop-color="#ffe2a0" stop-opacity=".8"/><stop offset=".5" stop-color="#e8a820" stop-opacity=".3"/><stop offset="1" stop-color="#e8a820" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="kn-coregrad" gradientUnits="userSpaceOnUse" x1="340" y1="370" x2="570" y2="210">
+      <stop offset="0" stop-color="#ffeab8" stop-opacity=".7"/><stop offset=".7" stop-color="#ffd980" stop-opacity=".25"/><stop offset="1" stop-color="#ffd980" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="kn-facegrad" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd980" stop-opacity=".5"/><stop offset="1" stop-color="#e8a820" stop-opacity="0"/></radialGradient>
+    <filter id="kn-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="kn-soft2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
+    <mask id="kn-behind" maskUnits="userSpaceOnUse" x="${KNIGHT_CROP.x}" y="${KNIGHT_CROP.y}" width="${KNIGHT_CROP.w}" height="${KNIGHT_CROP.h}"><rect x="${KNIGHT_CROP.x}" y="${KNIGHT_CROP.y}" width="${KNIGHT_CROP.w}" height="${KNIGHT_CROP.h}" fill="#fff"/><polygon points="271,296 388,322 440,445 325,425" fill="#000"/></mask>`;
+
+// Dust rises from the top edge of the screen towards the knight's face. Each mote starts
+// partway through its flight so the air is full from the first frame. It rests at opacity 0,
+// so the PNG and reduced motion show none.
+const knightDust = (fill) => Array.from({ length: 18 }, (_, i) => {
+  const u = 0.1 + ((i * 7) % 18) / 22;
+  const x = 271 + u * 117, y = 296 + u * 26 - 10 - (i % 3) * 4;
+  const dx = 150 + (i % 5) * 28, dy = -80 - (i % 4) * 38 - (i % 3) * 14;
+  const d = 4 + (i % 4);
+  const style = `--d:${d}s;--t:-${((i / 18) * d).toFixed(2)}s;--dx:${dx}px;--dy:${dy}px`;
+  return `
+    <circle class="kn-mote" style="${style}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${4 + (i % 3) * 2}" fill="${fill}" opacity="0"/>`;
+}).join("");
+
+// The light rests in its attributes, which is what the PNG and reduced motion show, and
+// the CSS animates over them. The mask cuts the screen, which stands in front of the
+// light, out of the cone. The sway turns about the screen's corner, moved to the origin
+// first because a CSS rotation turns about the origin.
+function knightSvg(cls, dust) {
+  return `
+  <g>
+    <image xlink:href="data:image/png;base64,${knightPng}" x="${KNIGHT_CROP.x}" y="${KNIGHT_CROP.y}" width="${KNIGHT_CROP.w}" height="${KNIGHT_CROP.h}"/>
+    <g mask="url(#kn-behind)">
+      <g filter="url(#kn-soft)">
+        <g transform="translate(360 380)"><g${cls("kn-sway")} transform="rotate(-1.2)"><g transform="translate(-360 -380)">
+          <polygon${cls("kn-cone")} opacity=".2" points="271,296 388,322 440,445 520,470 720,440 705,200 590,70 420,170" fill="url(#kn-conegrad)"/>
+          <polygon${cls("kn-core")} opacity=".9" points="300,305 388,322 430,430 600,400 640,250 560,150" fill="url(#kn-coregrad)"/>
+        </g></g></g>
+      </g>
+      <g filter="url(#kn-soft2)" opacity=".5">
+        <polygon${cls("kn-ray1")} opacity=".15" points="300,305 388,322 640,215 600,150" fill="#ffe2a0"/>
+        <polygon${cls("kn-ray2")} opacity=".8" points="388,322 440,445 690,330 680,270" fill="#ffe2a0"/>
+      </g>
+    </g>
+    <g filter="url(#kn-soft2)" style="mix-blend-mode:screen">
+      <ellipse${cls("kn-face")} opacity=".2" cx="548" cy="225" rx="95" ry="85" fill="url(#kn-facegrad)"/>
+      <ellipse${cls("kn-chest")} opacity=".25" cx="590" cy="350" rx="110" ry="70" fill="url(#kn-facegrad)"/>
+    </g>
+    <polyline${cls("kn-edge")} opacity=".2" points="271,296 388,322 440,445" fill="none" stroke="#ffe2a0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#kn-soft2)"/>${dust}
+  </g>`;
+}
+
+function footerSvg(t, animated) {
+  const cls = (c) => (animated ? ` class="${c}"` : "");
+  const { x, y, w, h } = KNIGHT_CROP;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="A knight working on a laptop">
+  <defs>${animated ? `
+    <style>${knightStyle}
+    </style>` : ""}${knightDefs}
+  </defs>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${t.bg}"/>${knightSvg(cls, animated ? knightDust(t.mote) : "")}
+</svg>
+`;
+}
+
+for (const t of THEMES) {
+  emit(`footer-knight${t.suffix}`, footerSvg(t, true), t.bg, footerSvg(t, false));
+}
+
+console.log(`profile banners ok: hero (${HW}x${HH}) + ${SECTIONS.length} sections (${SW}x${SH}), knight, light+dark`);
