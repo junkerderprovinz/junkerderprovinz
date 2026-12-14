@@ -28,11 +28,12 @@ const opentype = require(`${groot}/opentype.js`);
 const { Resvg } = require(`${groot}/@resvg/resvg-js`);
 const __dir = dirname(fileURLToPath(import.meta.url));
 
-const NAME = "ALL KNIGHT LONG";
+const NAME = "Junker der Provinz";
 // Bree's capitals sit tight against each other, so the lettering is spaced out a little.
 const NAME_OPTS = { letterSpacing: 0.06 };
 // Names no platform, so it stays true whatever the next app runs on.
-const TAG = "One knight's crusade: free, private, good-looking software.";
+const TAG = "One knight's crusade: building free, private, good-looking software.";
+const TAG2 = "All knight long!";
 // What the caret adds to the claim while it idles.
 const SC_MOSTLY = " Mostly.";
 const SC_FORGING = " Still forging.";
@@ -106,7 +107,8 @@ const nameCap = bree.tables.os2.sCapHeight * sc(bree, nameSize);
 const nameDesc = -bree.descender * sc(bree, nameSize);
 const tagAsc = claimFont.ascender * sc(claimFont, tagSize);
 const tagDesc = -claimFont.descender * sc(claimFont, tagSize);
-const heroBlockH = nameCap + gapNameRule + ornHeight + gapRuleTag + tagAsc + tagDesc;
+const gapTagTag2 = 22;
+const heroBlockH = nameCap + gapNameRule + ornHeight + gapRuleTag + tagAsc + tagDesc + gapTagTag2 + tagAsc + tagDesc;
 // Anchored at the top of the capitals rather than centred by the font's metrics: the ascent
 // of a large Bree Serif is mostly empty space above the caps, so a metrically centred block
 // looks low.
@@ -118,7 +120,10 @@ const nameBaseline = Math.round(capTop + nameCap);
 const ornY = Math.round(nameBaseline + gapNameRule);
 const tagBaseline = Math.round(ornY + ornHeight + gapRuleTag + tagAsc);
 const nameX = (HW - bree.getAdvanceWidth(NAME, nameSize, NAME_OPTS)) / 2;
-const tagX = (HW - claimFont.getAdvanceWidth(TAG, tagSize)) / 2;
+const tag2Baseline = Math.round(tagBaseline + tagDesc + gapTagTag2 + tagAsc);
+const tag2X = (HW - claimFont.getAdvanceWidth(TAG2, tagSize)) / 2;
+const tag2Path = claimFont.getPath(TAG2, tag2X, tag2Baseline, tagSize).toPathData(2);
+const tagX = Math.round((HW - claimFont.getAdvanceWidth(TAG, tagSize)) / 2);
 const namePath = bree.getPath(NAME, nameX, nameBaseline, nameSize, NAME_OPTS).toPathData(2);
 const tagPath = claimFont.getPath(TAG, tagX, tagBaseline, tagSize).toPathData(2);
 
@@ -298,6 +303,7 @@ const cycleS = (cycleMs / 1000).toFixed(2);
 const heroStyle = `
     .jdp-up{opacity:0;transform:translateY(16px);animation:jdp-up .8s cubic-bezier(.2,.7,.3,1) forwards}
     .jdp-name{animation-delay:.15s}
+    .jdp-line2{animation-delay:${(TYPE_AT + 0.4).toFixed(2)}s}
     .jdp-rule{transform:scaleX(0);transform-box:view-box;transform-origin:${HW / 2}px ${ornY}px;animation:jdp-rule .9s cubic-bezier(.2,.7,.3,1) .65s forwards}
     .jdp-wipe{animation:jdp-caret ${typeDurS}s steps(1,end) ${TYPE_AT}s both}
     .jdp-wipe-x{animation:jdp-wipescene ${cycleS}s steps(1,end) ${typeEndS.toFixed(2)}s infinite}
@@ -377,11 +383,13 @@ function heroSvg(t, animated) {
   <g class="jdp-caret"><g class="jdp-caret-x"><rect class="jdp-blink" x="${tagX.toFixed(1)}" y="${caretTop.toFixed(1)}" width="${caretW}" height="${caretH.toFixed(1)}" fill="${t.sub}"/></g></g>`
     : `
   <path d="${tagPath}" fill="${t.sub}"/>`;
+  const line2 = `
+  <path${cls("jdp-up jdp-line2")} d="${tag2Path}" fill="${t.fg}"/>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HW} ${HH}" width="${HW}" height="${HH}" role="img" aria-label="All knight long">${defs}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HW} ${HH}" width="${HW}" height="${HH}" role="img" aria-label="Junker der Provinz. One knight's crusade: building free, private, good-looking software. All knight long!">${defs}
   <rect width="${HW}" height="${HH}" fill="${t.bg}"/>
   <path${cls("jdp-up jdp-name")} d="${namePath}" fill="${t.fg}"/>
-  <g${cls("jdp-rule")}><g transform="translate(${ornX},${ornY}) scale(${ornScale.toFixed(4)})" fill="${t.fg}">${ornGeom}</g></g>${claim}${sheen}
+  <g${cls("jdp-rule")}><g transform="translate(${ornX},${ornY}) scale(${ornScale.toFixed(4)})" fill="${t.fg}">${ornGeom}</g></g>${claim}${line2}${sheen}
 </svg>
 `;
 }
