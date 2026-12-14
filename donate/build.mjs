@@ -44,6 +44,7 @@ const panels = addresses
 // One chain row per coin, even for a coin with a single chain: the row says which
 // network the address belongs to, and that decides whether the money arrives.
 const chainRows = COINS.map((c) => {
+  const m = MARKS[c.id];
   const chips = c.networks
     .map(
       (n, i) =>
@@ -53,7 +54,7 @@ const chainRows = COINS.map((c) => {
         ` aria-selected="${i === 0 ? "true" : "false"}">${esc(n.name)}</button>`
     )
     .join("");
-  return `        <div class="chains" data-coin="${esc(c.id)}" role="listbox" aria-label="Network" hidden>${chips}</div>`;
+  return `        <div class="chains" data-coin="${esc(c.id)}" style="--tile:${m.tile};--tile-ink:${m.ink}" role="listbox" aria-label="Network" hidden>${chips}</div>`;
 }).join("\n");
 
 const tiles = COINS.map((c, i) => {

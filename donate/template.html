@@ -222,7 +222,7 @@ p { margin: 0 0 1rem; color: var(--text-sub); }
   transition: background-color 140ms, color 140ms;
 }
 .chain:hover { background: var(--hover-raised); color: var(--text); }
-.chain.is-on { background: var(--accent); color: var(--accent-ink); }
+.chain.is-on { background: var(--tile, var(--accent)); color: var(--tile-ink, var(--accent-ink)); }
 .chain:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Warn-coloured, and it is not a warning: it is the line a donor would
    otherwise go hunting for. Exchanges train people to look for a destination
