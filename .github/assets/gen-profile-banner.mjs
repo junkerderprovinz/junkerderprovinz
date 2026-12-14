@@ -121,7 +121,7 @@ const ornY = Math.round(nameBaseline + gapNameRule);
 const tagBaseline = Math.round(ornY + ornHeight + gapRuleTag + tagAsc);
 const nameX = (HW - bree.getAdvanceWidth(NAME, nameSize, NAME_OPTS)) / 2;
 const tag2Baseline = Math.round(tagBaseline + tagDesc + gapTagTag2 + tagAsc);
-const tag2X = (HW - claimFont.getAdvanceWidth(TAG2, tagSize)) / 2;
+const tag2X = Math.round((HW - claimFont.getAdvanceWidth(TAG2, tagSize)) / 2);
 const tag2Path = claimFont.getPath(TAG2, tag2X, tag2Baseline, tagSize).toPathData(2);
 const tagX = Math.round((HW - claimFont.getAdvanceWidth(TAG, tagSize)) / 2);
 const namePath = bree.getPath(NAME, nameX, nameBaseline, nameSize, NAME_OPTS).toPathData(2);
@@ -176,6 +176,20 @@ const typeMs = tms;
 // right, rather than by an animated clipPath. On a flat background the two look the
 // same, the rect does not rely on the renderer re-evaluating clip geometry every
 // frame, and cover and caret can share one keyframe list.
+const TAG2_TYPO = "All night long!";
+const FIX_AT = "All ".length;
+const l2Steps = [];
+let l2 = 0;
+for (let i = 0; i <= TAG2_TYPO.length; i++) {
+  l2Steps.push([l2, runW(TAG2_TYPO.slice(0, i))]);
+  l2 += keyDelay(TAG2_TYPO[i] || "", i + 5);
+}
+const l2Hold = l2 + 900;
+const l2Swap = l2Hold + 650;
+const l2End = l2Swap + 700;
+const l2Wipe = [...l2Steps, [l2Swap, runW(TAG2)], [l2End, HW]];
+const l2Caret = [...l2Steps, [l2Hold, runW(TAG2_TYPO.slice(0, FIX_AT))], [l2Swap, runW(TAG2.slice(0, FIX_AT + 1))], [l2End, runW(TAG2)]];
+const l2Keys = (pts) => pts.map(([ms, w]) => `${((ms / l2End) * 100).toFixed(3)}%{transform:translateX(${w.toFixed(2)}px)}`).join("");
 const wipeTop = tagBaseline - tagAsc - 4;
 const wipeH = tagAsc + tagDesc + 8;
 const caretW = Math.max(2, Math.round(tagSize * 0.055));
@@ -197,18 +211,18 @@ let scMs = 0;
 
 // Types `text` on the end, lets it sit, then takes it back. Cover and caret move
 // together here, because the added text has to be revealed as it is typed.
-function sceneAppend(text, key, hold = 1500) {
+function sceneAppend(text, key, hold = 1500, W = wipeScene, C = caretScene) {
   const start = scMs;
-  wipeScene.push([scMs, 0]); caretScene.push([scMs, 0]);
+  W.push([scMs, 0]); C.push([scMs, 0]);
   for (let i = 1; i <= text.length; i++) {
     scMs += keyDelay(text[i - 1], i);
-    wipeScene.push([scMs, runW(text.slice(0, i))]); caretScene.push([scMs, runW(text.slice(0, i))]);
+    W.push([scMs, runW(text.slice(0, i))]); C.push([scMs, runW(text.slice(0, i))]);
   }
   scMs += hold;
-  wipeScene.push([scMs, runW(text)]); caretScene.push([scMs, runW(text)]);
+  W.push([scMs, runW(text)]); C.push([scMs, runW(text)]);
   for (let i = text.length - 1; i >= 0; i--) {
     scMs += DEL_MS;
-    wipeScene.push([scMs, runW(text.slice(0, i))]); caretScene.push([scMs, runW(text.slice(0, i))]);
+    W.push([scMs, runW(text.slice(0, i))]); C.push([scMs, runW(text.slice(0, i))]);
   }
   windows[key] = [start, scMs + 300];    // layer visible only across its own scene
 }
@@ -244,11 +258,20 @@ function sceneReread() {
   wipeScene.push([scMs, 0]);
 }
 
-const IDLE_GAP = 21000;
+const wipeStill = [], caretStill = [];
+const STILL = " (still)";
+function sceneZzz() {
+  windows.zzz = [scMs, scMs + 3300];
+  scMs += 3600;
+}
+
+const IDLE_GAP = 8000;
 scMs += IDLE_GAP; sceneAppend(SC_MOSTLY, "mostly");
 scMs += IDLE_GAP; sceneAppend(SC_FORGING, "forging");
 scMs += IDLE_GAP; sceneBang();
 scMs += IDLE_GAP; sceneReread();
+scMs += IDLE_GAP; sceneAppend(STILL, "still", 1600, wipeStill, caretStill);
+scMs += IDLE_GAP; sceneZzz();
 scMs += IDLE_GAP;
 const cycleMs = scMs;
 const cyc = (ms) => ((ms / cycleMs) * 100).toFixed(4);
@@ -267,6 +290,15 @@ const scMostlyPath = claimFont.getPath(SC_MOSTLY, tagX + claimW, tagBaseline, ta
 const scForgingPath = claimFont.getPath(SC_FORGING, tagX + claimW, tagBaseline, tagSize).toPathData(2);
 const dotX = tagX + claimW + relDotless;
 const scBangPath = claimFont.getPath("!", dotX, tagBaseline, tagSize).toPathData(2);
+const tag2TypoPath = claimFont.getPath(TAG2_TYPO, tag2X, tag2Baseline, tagSize).toPathData(2);
+const stillX = Math.round(tag2X + runW(TAG2));
+const stillPath = claimFont.getPath(STILL, stillX, tag2Baseline, tagSize).toPathData(2);
+const nameEndX = Math.round(nameX + bree.getAdvanceWidth(NAME, nameSize, NAME_OPTS));
+const zzzSize = Math.round(nameSize * 0.3);
+const zzzPath = bree.getPath("Zzz", nameEndX + 16, Math.round(nameBaseline - nameCap * 0.8), zzzSize).toPathData(2);
+const STAR = 24;
+const starPath = `M0 ${-STAR}L${STAR * 0.2} ${-STAR * 0.2}L${STAR} 0L${STAR * 0.2} ${STAR * 0.2}L0 ${STAR}L${-STAR * 0.2} ${STAR * 0.2}L${-STAR} 0L${-STAR * 0.2} ${-STAR * 0.2}Z`;
+const starX = nameEndX - 20, starY = Math.round(nameBaseline - nameCap * 0.9);
 const dotCoverW = Math.ceil(runW(".")) + 3;
 
 // GitHub serves an <img>-embedded SVG through camo as image/svg+xml, so the animation
@@ -281,8 +313,8 @@ const dotCoverW = Math.ceil(runW(".")) + 3;
 // light on the type rather than a sliding rectangle.
 const nameTop = nameBaseline - nameAsc;
 const nameH = nameAsc + nameDesc;
-const SHEEN_W = 300;      // width of the light band
-const SHEEN_SKEW = 18;    // degrees off vertical, so it reads as a reflection
+const SHEEN_W = 130;      // width of the light band
+const SHEEN_SKEW = 24;    // degrees off vertical, so it reads as a reflection
 // A skewed rect leans by tan(skew) * height; widen it by that much on both sides so
 // the lean cannot expose a clipped corner mid-sweep.
 const skewPad = Math.ceil(Math.tan((SHEEN_SKEW * Math.PI) / 180) * nameH) + 20;
@@ -292,6 +324,8 @@ const sheenFrom = -(SHEEN_W + skewPad * 2);
 // the sheen waits until the typing is done, so the two never compete for attention.
 const TYPE_AT = 1.7;
 const typeEndS = TYPE_AT + typeMs / 1000;
+const line2At = +(TYPE_AT + (typeMs + 600) / 1000).toFixed(2);
+const l2Dur = (l2End / 1000).toFixed(3);
 const SHEEN_AT = +(typeEndS + 0.9).toFixed(2);
 const swapAtS = +(TYPE_AT + swapMs / 1000).toFixed(3);
 // The caret keeps blinking after the typing ends, so the finished line still reads as
@@ -303,7 +337,18 @@ const cycleS = (cycleMs / 1000).toFixed(2);
 const heroStyle = `
     .jdp-up{opacity:0;transform:translateY(16px);animation:jdp-up .8s cubic-bezier(.2,.7,.3,1) forwards}
     .jdp-name{animation-delay:.15s}
-    .jdp-line2{animation-delay:${(TYPE_AT + 0.4).toFixed(2)}s}
+    .jdp-l2swap-off{animation:jdp-off .01s linear ${(line2At + l2Swap / 1000).toFixed(3)}s forwards}
+    .jdp-l2real{opacity:0;animation:jdp-on .01s linear ${(line2At + l2Swap / 1000).toFixed(3)}s forwards}
+    .jdp-l2wipe{animation:jdp-l2wipe ${l2Dur}s steps(1,end) ${line2At}s both}
+    .jdp-l2caret{animation:jdp-l2caret ${l2Dur}s steps(1,end) ${line2At}s both}
+    .jdp-l2vis{opacity:0;animation:jdp-l2vis ${l2Dur}s step-end ${line2At}s forwards}
+    .jdp-c1hide{animation:jdp-c1hide ${(l2End / 1000 + 0.6).toFixed(2)}s step-end ${line2At}s forwards}
+    .jdp-stillwipe{animation:jdp-stillwipe ${cycleS}s steps(1,end) ${typeEndS.toFixed(2)}s infinite}
+    .jdp-stillcaret{animation:jdp-stillcaret ${cycleS}s steps(1,end) ${typeEndS.toFixed(2)}s infinite}
+    .jdp-stillvis{opacity:0;animation:jdp-vis-still ${cycleS}s step-end ${typeEndS.toFixed(2)}s infinite}
+    .jdp-zzz{opacity:0;animation:jdp-vis-zzz ${cycleS}s step-end ${typeEndS.toFixed(2)}s infinite}
+    .jdp-zzz-in{animation:jdp-blink 1.1s step-end infinite}
+    .jdp-flash{opacity:0;transform-box:fill-box;transform-origin:center;animation:jdp-flash 7s ease-out ${SHEEN_AT}s infinite}
     .jdp-rule{transform:scaleX(0);transform-box:view-box;transform-origin:${HW / 2}px ${ornY}px;animation:jdp-rule .9s cubic-bezier(.2,.7,.3,1) .65s forwards}
     .jdp-wipe{animation:jdp-caret ${typeDurS}s steps(1,end) ${TYPE_AT}s both}
     .jdp-wipe-x{animation:jdp-wipescene ${cycleS}s steps(1,end) ${typeEndS.toFixed(2)}s infinite}
@@ -326,6 +371,15 @@ const heroStyle = `
     @keyframes jdp-on{to{opacity:1}}
     @keyframes jdp-wipescene{${sceneKeys(wipeScene)}}
     @keyframes jdp-caretscene{${sceneKeys(caretScene)}}
+    @keyframes jdp-l2wipe{${l2Keys(l2Wipe)}}
+    @keyframes jdp-l2caret{${l2Keys(l2Caret)}}
+    @keyframes jdp-l2vis{0%{opacity:1}100%{opacity:0}}
+    @keyframes jdp-c1hide{0%{opacity:0}100%{opacity:1}}
+    @keyframes jdp-stillwipe{${sceneKeys(wipeStill)}}
+    @keyframes jdp-stillcaret{${sceneKeys(caretStill)}}
+    @keyframes jdp-vis-still{${visKeys("still")}}
+    @keyframes jdp-vis-zzz{${visKeys("zzz")}}
+    @keyframes jdp-flash{0%,33%{opacity:0;transform:scale(.3)}36%{opacity:1;transform:scale(1)}46%,100%{opacity:0;transform:scale(1.3)}}
     @keyframes jdp-vis-mostly{${visKeys("mostly")}}
     @keyframes jdp-vis-forging{${visKeys("forging")}}
     @keyframes jdp-vis-bang{${visKeys("bang")}}
@@ -335,8 +389,8 @@ const heroStyle = `
       .jdp-up{opacity:1;transform:none;animation:none}
       .jdp-rule{transform:none;animation:none}
       .jdp-sheen{display:none}
-      .jdp-wipe,.jdp-caret,.jdp-typo,.jdp-sc{display:none}
-      .jdp-real{opacity:1;animation:none}
+      .jdp-wipe,.jdp-caret,.jdp-typo,.jdp-sc,.jdp-l2typo,.jdp-l2wipe,.jdp-l2vis,.jdp-stillvis,.jdp-zzz,.jdp-flash{display:none}
+      .jdp-real,.jdp-l2real{opacity:1;animation:none}
     }`;
 
 function heroSvg(t, animated) {
@@ -352,8 +406,8 @@ function heroSvg(t, animated) {
     <clipPath id="jdp-nameclip"><path d="${namePath}"/></clipPath>
     <linearGradient id="jdp-sheengrad" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="${t.sheen}" stop-opacity="0"/>
-      <stop offset=".38" stop-color="${t.sheen}" stop-opacity="1"/>
-      <stop offset=".62" stop-color="${t.sheen}" stop-opacity="1"/>
+      <stop offset=".45" stop-color="${t.sheen}" stop-opacity="1"/>
+      <stop offset=".55" stop-color="${t.sheen}" stop-opacity="1"/>
       <stop offset="1" stop-color="${t.sheen}" stop-opacity="0"/>
     </linearGradient>
   </defs>`
@@ -373,18 +427,29 @@ function heroSvg(t, animated) {
   // each two nested groups, outer = the one-off typing, inner = the idle scenes.
   const claim = animated
     ? `
-  <path class="jdp-typo" d="${tagTypoPath}" fill="${t.sub}"/>
-  <path class="jdp-real" d="${tagPath}" fill="${t.sub}"/>
-  <path class="jdp-sc jdp-sc-mostly" d="${scMostlyPath}" fill="${t.sub}"/>
-  <path class="jdp-sc jdp-sc-forging" d="${scForgingPath}" fill="${t.sub}"/>
+  <path class="jdp-typo" d="${tagTypoPath}" fill="${t.fg}"/>
+  <path class="jdp-real" d="${tagPath}" fill="${t.fg}"/>
+  <path class="jdp-sc jdp-sc-mostly" d="${scMostlyPath}" fill="${t.fg}"/>
+  <path class="jdp-sc jdp-sc-forging" d="${scForgingPath}" fill="${t.fg}"/>
   <rect class="jdp-sc jdp-sc-dot" x="${dotX.toFixed(1)}" y="${wipeTop.toFixed(1)}" width="${dotCoverW}" height="${wipeH.toFixed(1)}" fill="${t.bg}"/>
-  <path class="jdp-sc jdp-sc-bang" d="${scBangPath}" fill="${t.sub}"/>
+  <path class="jdp-sc jdp-sc-bang" d="${scBangPath}" fill="${t.fg}"/>
   <g class="jdp-wipe"><g class="jdp-wipe-x"><rect x="${tagX.toFixed(1)}" y="${wipeTop.toFixed(1)}" width="${HW}" height="${wipeH.toFixed(1)}" fill="${t.bg}"/></g></g>
-  <g class="jdp-caret"><g class="jdp-caret-x"><rect class="jdp-blink" x="${tagX.toFixed(1)}" y="${caretTop.toFixed(1)}" width="${caretW}" height="${caretH.toFixed(1)}" fill="${t.sub}"/></g></g>`
+  <g class="jdp-c1hide"><g class="jdp-caret"><g class="jdp-caret-x"><rect class="jdp-blink" x="${tagX.toFixed(1)}" y="${caretTop.toFixed(1)}" width="${caretW}" height="${caretH.toFixed(1)}" fill="${t.fg}"/></g></g></g>`
     : `
-  <path d="${tagPath}" fill="${t.sub}"/>`;
-  const line2 = `
-  <path${cls("jdp-up jdp-line2")} d="${tag2Path}" fill="${t.fg}"/>`;
+  <path d="${tagPath}" fill="${t.fg}"/>`;
+  const wipeTop2 = tag2Baseline - tagAsc - 4;
+  const caretTop2 = tag2Baseline - tagAsc * 0.82;
+  const line2 = animated
+    ? `
+  <path class="jdp-l2typo jdp-l2swap-off" d="${tag2TypoPath}" fill="${t.fg}"/>
+  <path class="jdp-l2real" d="${tag2Path}" fill="${t.fg}"/>
+  <g class="jdp-stillvis"><path d="${stillPath}" fill="${t.fg}"/><g class="jdp-stillwipe"><rect x="${stillX}" y="${wipeTop2.toFixed(1)}" width="${HW}" height="${wipeH.toFixed(1)}" fill="${t.bg}"/></g><g class="jdp-stillcaret"><rect class="jdp-blink" x="${stillX}" y="${caretTop2.toFixed(1)}" width="${caretW}" height="${caretH.toFixed(1)}" fill="${t.fg}"/></g></g>
+  <g class="jdp-l2wipe"><rect x="${tag2X}" y="${wipeTop2.toFixed(1)}" width="${Math.ceil(runW(TAG2)) + 4}" height="${wipeH.toFixed(1)}" fill="${t.bg}"/></g>
+  <g class="jdp-l2vis"><g class="jdp-l2caret"><rect class="jdp-blink" x="${tag2X}" y="${caretTop2.toFixed(1)}" width="${caretW}" height="${caretH.toFixed(1)}" fill="${t.fg}"/></g></g>
+  <g class="jdp-zzz"><path class="jdp-zzz-in" d="${zzzPath}" fill="${t.fg}"/></g>
+  <g transform="translate(${starX} ${starY})"><path class="jdp-flash" d="${starPath}" fill="${t.sheen}"/></g>`
+    : `
+  <path d="${tag2Path}" fill="${t.fg}"/>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HW} ${HH}" width="${HW}" height="${HH}" role="img" aria-label="Junker der Provinz. One knight's crusade: building free, private, good-looking software. All knight long!">${defs}
   <rect width="${HW}" height="${HH}" fill="${t.bg}"/>
