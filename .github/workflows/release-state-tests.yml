@@ -2,6 +2,7 @@ name: Release state script
 
 on:
   push:
+    branches: [main]
     paths:
       - scripts/release-state/**
       - .github/workflows/release-state-tests.yml
