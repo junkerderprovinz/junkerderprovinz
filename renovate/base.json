@@ -105,6 +105,17 @@
         "ghcr.io/junkerderprovinz/**"
       ],
       "enabled": false
+    },
+    {
+      "description": "A desktop or installer module requires the app's own module at v0.0.0 and replaces it with the checkout next to it, so a version there would mean nothing.",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchPackageNames": [
+        "github.com/junkerderprovinz/**"
+      ],
+      "matchCurrentValue": "v0.0.0",
+      "enabled": false
     }
   ]
 }
