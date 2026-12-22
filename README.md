@@ -25,7 +25,7 @@ I got tired of waiting for someone else to build the tools I wanted, so I fired 
 - **[bombvault](https://github.com/junkerderprovinz/bombvault)** - backup & disaster recovery for containers, VMs and the Unraid flash, via restic, encrypted, off-site, one-click restore.
 - **[cannoncommander](https://github.com/junkerderprovinz/cannoncommander)** - the most beautiful file manager you will ever run, and the only one you need: two panels, browser or desktop.
 - **[castleparcel](https://github.com/junkerderprovinz/castleparcel)** - the big-file transfer site you know, in your own castle: encrypted in your browser, so not even your server looks inside.
-- **[desktop-goose-unleashed](https://github.com/junkerderprovinz/desktop-goose-unleashed)** - a goose that steals your pointer, lays eggs on your desktop and hands your tasks to your AI agent.
+- **[desktop-goose-unleashed](https://github.com/junkerderprovinz/desktop-goose-unleashed)** - your naughty AI assistant, a goose stealing your pointer and throwing tantrums, but helping a lot.
 - **[knightloader](https://github.com/junkerderprovinz/knightloader)** - download manager for hosters, debrid, torrents, Usenet and videos, with an Android app and a browser extension.
 - **[knightsight](https://github.com/junkerderprovinz/knightsight)** - share one window with your coding assistant over MCP. It looks, clicks and types there, and nowhere else.
 - **[parleyport](https://github.com/junkerderprovinz/parleyport)** - your own relay for apps that pair their instances: on different networks they meet there, and it reads none of it.
