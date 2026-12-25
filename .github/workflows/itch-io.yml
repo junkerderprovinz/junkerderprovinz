@@ -57,6 +57,7 @@ jobs:
           fi
           gh release download "$BUTLER_VERSION" -R itchio/butler -p butler-linux-amd64.zip
           unzip -q butler-linux-amd64.zip
+          chmod +x linux-amd64/butler
 
           # All downloads come first, so a missing file stops the run before
           # itch.io has a mix of two versions.
