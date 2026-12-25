@@ -1,6 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["local>junkerderprovinz/junkerderprovinz//renovate/base"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The butler version in itch-io.yml. The shared rule for components reads Dockerfiles only.",
+      "managerFilePatterns": ["/^\\.github/workflows/itch-io\\.yml$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+BUTLER_VERSION: (?<currentValue>\\S+)"]
+    }
+  ],
   "packageRules": [
     {
       "description": "style.yml calls this repo's own comment check. Each pin bump merged here is a new commit for every other repo to follow and one more for this repo to pin, so this pin moves by hand.",

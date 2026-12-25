@@ -1,0 +1,70 @@
+name: itch.io
+
+# Called by an app's release workflow once its release is out. Every line of
+# `files` names an itch.io channel and the release file that goes into it:
+#
+#   windows-amd64 myapp-windows-amd64-installer.exe
+#
+# itch.io reads the platform from the channel's name (windows, mac, linux,
+# android), and a push to the same channel replaces the file people download.
+
+on:
+  workflow_call:
+    inputs:
+      game:
+        description: The page's name on junkerderprovinz.itch.io
+        type: string
+        required: true
+      files:
+        type: string
+        required: true
+      tag:
+        description: The release to push, by default the tag the caller runs on
+        type: string
+        default: ${{ github.ref_name }}
+    secrets:
+      BUTLER_API_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  # renovate: datasource=github-releases depName=itchio/butler
+  BUTLER_VERSION: v15.32.0
+
+jobs:
+  itch-io:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: itch-io-${{ inputs.game }}
+    steps:
+      - name: Push the release to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          FILES: ${{ inputs.files }}
+          GAME: ${{ inputs.game }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          latest=$(gh release view --json tagName --jq .tagName)
+          if [ "$latest" != "$TAG" ]; then
+            echo "$TAG is not the latest release ($latest is), so itch.io keeps its files"
+            exit 0
+          fi
+          gh release download "$BUTLER_VERSION" -R itchio/butler -p butler-linux-amd64.zip
+          unzip -q butler-linux-amd64.zip
+
+          # All downloads come first, so a missing file stops the run before
+          # itch.io has a mix of two versions.
+          while read -r channel file; do
+            [ -n "$channel" ] || continue
+            gh release download "$TAG" -p "$file" -D dist < /dev/null
+          done <<< "$FILES"
+          while read -r channel file; do
+            [ -n "$channel" ] || continue
+            linux-amd64/butler push "dist/$file" "junkerderprovinz/$GAME:$channel" --userversion "${TAG#v}" < /dev/null
+          done <<< "$FILES"
