@@ -24,7 +24,7 @@ on:
         description: Commits on the branch since that tag.
         value: ${{ jobs.state.outputs.ahead }}
       components-only:
-        description: true when the branch is ahead and every one of those commits came from a merged Renovate pull request.
+        description: true when merged Renovate pull requests are all that changed in the image since that tag.
         value: ${{ jobs.state.outputs.components_only }}
 
 permissions:

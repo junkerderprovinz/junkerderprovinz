@@ -1,6 +1,8 @@
 // Tells an image build whether a branch differs from the newest release only
 // by merged Renovate pull requests. Such a branch may move latest without a
 // release, because nothing of our own changed; anything else waits for one.
+// Commits to the README, the docs or .github never reach the image, so they
+// do not count.
 //
 //   node release-state.mjs [ref]     ref defaults to main
 //
@@ -9,6 +11,8 @@
 
 import { appendFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+
+const outsideImage = /^(\.github\/|docs\/|[^/]+\.md$)/
 
 export async function releaseState({ repo, ref, api }) {
   let tag
@@ -21,13 +25,19 @@ export async function releaseState({ repo, ref, api }) {
   const sha = (await api(`repos/${repo}/commits/${tag}`)).sha
   const compare = await api(`repos/${repo}/compare/${tag}...${ref}`)
   const ahead = compare.ahead_by
+  let components = 0
   for (const { sha: commit } of compare.commits) {
     const pulls = await api(`repos/${repo}/commits/${commit}/pulls`)
-    if (!pulls.some((p) => p.merged_at && p.head.ref.startsWith('renovate/'))) {
+    if (pulls.some((p) => p.merged_at && p.head.ref.startsWith('renovate/'))) {
+      components++
+      continue
+    }
+    const { files } = await api(`repos/${repo}/commits/${commit}`)
+    if (!files.every((f) => outsideImage.test(f.filename))) {
       return { tag, sha, ahead, componentsOnly: false }
     }
   }
-  return { tag, sha, ahead, componentsOnly: ahead > 0 }
+  return { tag, sha, ahead, componentsOnly: components > 0 }
 }
 
 function githubApi(token) {
