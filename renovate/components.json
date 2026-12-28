@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Components an app bundles, such as restic, rclone or yt-dlp. A patch merges once CI is green, a minor or major waits for a live test, and component-update.yml opens an issue when one needs work. Extend this after base.json, so these rules come after its groups.",
+  "description": "Components an app bundles, such as restic, rclone or yt-dlp. A patch merges once CI is green and it is three days old, a minor or major waits for a live test, and component-update.yml opens an issue when one needs work. Extend this after base.json, so these rules come after its groups.",
   "customManagers": [
     {
       "customType": "regex",
@@ -62,6 +62,18 @@
         "pinDigest"
       ],
       "automerge": true
+    },
+    {
+      "description": "An image outside Docker Hub has no push date, so base.json's waiting time cannot hold it back and it stays open for review.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "/^[^/]+\\.[^/]+\\//",
+        "!docker.io/**",
+        "!ghcr.io/junkerderprovinz/**"
+      ],
+      "automerge": false
     },
     {
       "description": "A component minor or major stays open until it has run on the test instance.",

@@ -20,6 +20,7 @@
   "prConcurrentLimit": 6,
   "automergeType": "pr",
   "platformAutomerge": false,
+  "minimumReleaseAge": "3 days",
   "packageRules": [
     {
       "description": "Node stays on 24 until 26 is tested. This covers the node image, node-version in setup-node (looked up as actions/node-versions), .nvmrc, engines and @types/node.",
@@ -61,6 +62,29 @@
       "labels": [
         "docker"
       ]
+    },
+    {
+      "description": "Only Docker Hub says when an image was pushed. An update from any other registry has no age to wait for, so it opens a pull request and stays open for review.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "/^[^/]+\\.[^/]+\\//",
+        "!docker.io/**",
+        "!ghcr.io/junkerderprovinz/**"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": false
+    },
+    {
+      "description": "Our own packages and workflows need no waiting time.",
+      "matchPackageNames": [
+        "@glimstone/**",
+        "junkerderprovinz/**",
+        "ghcr.io/junkerderprovinz/**",
+        "github.com/junkerderprovinz/**"
+      ],
+      "minimumReleaseAge": null
     },
     {
       "description": "Go modules: minor, patch and digest updates share one weekly PR, majors stay separate.",
