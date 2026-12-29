@@ -22,7 +22,7 @@ I got tired of waiting for someone else to build the tools I wanted, so I fired 
 </picture>
 
 - **[arrowloop](https://github.com/junkerderprovinz/arrowloop)** - two-way sync that shows you the plan before it moves anything: a trash, two brakes, on server, desktop and Android.
-- **[bombvault](https://github.com/junkerderprovinz/bombvault)** - backup & disaster recovery for containers, VMs and the Unraid flash, via restic, encrypted, off-site, one-click restore.
+- **[bombvault](https://github.com/junkerderprovinz/bombvault)** - backup & disaster recovery for containers, VMs and your folders, via restic, encrypted, off-site, one-click restore.
 - **[cannoncommander](https://github.com/junkerderprovinz/cannoncommander)** - the most beautiful file manager you will ever run, and the only one you need: two panels, browser or desktop.
 - **[castleparcel](https://github.com/junkerderprovinz/castleparcel)** - the big-file transfer site you know, in your own castle: encrypted in your browser, so not even your server looks inside.
 - **[desktop-goose-unleashed](https://github.com/junkerderprovinz/desktop-goose-unleashed)** - your naughty AI assistant, a goose stealing your pointer and throwing tantrums, but helping a lot.
@@ -38,7 +38,7 @@ I got tired of waiting for someone else to build the tools I wanted, so I fired 
 </picture>
 
 - **[artcraft-apps](https://github.com/junkerderprovinz/artcraft-apps)** - thirteen ArtCraft apps, PhotoCraft to WordCraft, each on its own Selkies web desktop with your shares at hand.
-- **[euro-office](https://github.com/junkerderprovinz/euro-office)** - sovereign OnlyOffice-compatible document server, wired into OpenCloud for office editing, one click on Unraid.
+- **[euro-office](https://github.com/junkerderprovinz/euro-office)** - sovereign OnlyOffice-compatible document server, wired into OpenCloud for office editing, ready in one click.
 - **[excalidraw](https://github.com/junkerderprovinz/excalidraw)** - the hand-drawn whiteboard, self-hosted so shared links, live collaboration and even the fonts stay on your server.
 - **[filebot](https://github.com/junkerderprovinz/filebot)** - FileBot, the media renamer, on a Selkies web desktop, dark from the start, with an automatic mode. Bring your own license.
 - **[garage](https://github.com/junkerderprovinz/garage)** - Garage's S3-compatible object store plus its web admin panel, bundled into one container, zero manual CLI setup at all.
