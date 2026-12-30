@@ -24,6 +24,7 @@ I got tired of waiting for someone else to build the tools I wanted, so I fired 
 - **[arrowloop](https://github.com/junkerderprovinz/arrowloop)** - two-way sync that shows you the plan before it moves anything: a trash, two brakes, on server, desktop and Android.
 - **[bombvault](https://github.com/junkerderprovinz/bombvault)** - backup & disaster recovery for containers, VMs and your folders, via restic, encrypted, off-site, one-click restore.
 - **[cannoncommander](https://github.com/junkerderprovinz/cannoncommander)** - the most beautiful file manager you will ever run, and the only one you need: two panels, browser or desktop.
+- **[cashcalibur](https://github.com/junkerderprovinz/cashcalibur)** - your money on your own server: bank sync, contracts, savings goals and what is left until payday. *In development.*
 - **[castleparcel](https://github.com/junkerderprovinz/castleparcel)** - the big-file transfer site you know, in your own castle: encrypted in your browser, so not even your server looks inside.
 - **[desktop-goose-unleashed](https://github.com/junkerderprovinz/desktop-goose-unleashed)** - your naughty AI assistant, a goose stealing your pointer and throwing tantrums, but helping a lot.
 - **[knightloader](https://github.com/junkerderprovinz/knightloader)** - download manager for hosters, debrid, torrents, Usenet and videos, with an Android app and a browser extension.

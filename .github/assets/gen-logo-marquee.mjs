@@ -26,6 +26,7 @@ const ICONS = [
   { slug: "arrowloop", url: feed("arrowloop") },
   { slug: "bombvault", url: feed("bombvault") },
   { slug: "cannoncommander", url: `${RAW}/cannoncommander/main/.github/assets/logo.svg` },
+  { slug: "cashcalibur", url: `${RAW}/cashcalibur/main/web/src/logo.svg` },
   { slug: "castleparcel", url: `${RAW}/castleparcel/main/.github/assets/castleparcel-logo.svg` },
   { slug: "knightloader", url: feed("knightloader") },
   { slug: "knightsight", url: `${RAW}/knightsight/main/.github/assets/logo.png` },
